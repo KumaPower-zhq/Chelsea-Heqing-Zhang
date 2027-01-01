@@ -823,7 +823,12 @@ html.viewer-open { overflow: hidden; }
 }
 
 @media (max-width: 480px) {
+  /* Keep the menu and the four language buttons on one line */
+  .header-inner { column-gap: 0.5rem; }
+  .site-nav { gap: 0.9rem; }
+  .site-nav a { font-size: 0.95rem; }
   .lang-switch svg { display: none; }
+  .lang-switch button { padding: 0.22rem 0.5rem; white-space: nowrap; }
 }
 @media (max-width: 380px) {
   .site-nav { gap: 0.85rem; }
