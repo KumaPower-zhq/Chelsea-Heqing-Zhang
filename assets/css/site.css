@@ -51,6 +51,7 @@
   --accent-deep: #1f4d4f;
   --accent-soft: rgba(44, 102, 104, 0.3);
   --accent-wash: rgba(44, 102, 104, 0.09);
+  --text-scale: 1; /* enlarges reading text, not headings or the menu */
   --serif: "Newsreader", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
   --sans: "Nunito Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
   --wrap: 75rem;
@@ -61,9 +62,12 @@ html[data-lang="zh-Hant"] {
   --serif: "Newsreader", "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
   --sans: "Nunito Sans", "PingFang TC", "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", system-ui, sans-serif;
 }
+/* Hong Kong fonts look smaller and denser at the same size, so 粵 gets a little more */
 html[data-lang="yue"] {
+  --text-scale: 1.1;
+  --muted: #625d53;
   --serif: "Newsreader", "Noto Serif HK", "Noto Serif CJK HK", "Noto Serif TC", "Source Han Serif HC", "Songti TC", "PMingLiU-ExtB", "PMingLiU", serif;
-  --sans: "Nunito Sans", "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Noto Sans HK", "Noto Sans CJK HK", system-ui, sans-serif;
+  --sans: "Nunito Sans", "PingFang HK", "PingFang TC", "Noto Sans HK", "Noto Sans CJK HK", "Microsoft JhengHei", system-ui, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -232,7 +236,7 @@ html[data-lang="en"] .lang-switch [data-set-lang="en"] { background: var(--accen
 }
 .hero-bio {
   max-width: 40rem;
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--text-scale));
   line-height: 1.8;
   color: var(--ink-2);
 }
@@ -360,7 +364,7 @@ button.copy.copied .h-done { display: inline; }
   scroll-margin-top: calc(var(--header-h) + 1.5rem);
 }
 .post-row-date {
-  font-size: 0.82rem;
+  font-size: calc(0.82rem * var(--text-scale));
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -370,17 +374,17 @@ button.copy.copied .h-done { display: inline; }
 .post-row-title {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--text-scale));
   line-height: 1.35;
   color: var(--ink);
   text-decoration: none;
 }
 .post-row-title:hover { color: var(--accent); }
-.post-row-sub { margin: 0.3rem 0 0; font-size: 1rem; line-height: 1.6; color: var(--muted); }
+.post-row-sub { margin: 0.3rem 0 0; font-size: calc(1rem * var(--text-scale)); line-height: 1.6; color: var(--muted); }
 .post-list.compact .post-row { padding: 0.95rem 0; }
-.post-list.compact .post-row-title { font-size: 1.28rem; }
+.post-list.compact .post-row-title { font-size: calc(1.28rem * var(--text-scale)); }
 .post-list.compact .post-row-sub {
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--text-scale));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -408,7 +412,7 @@ html.js .note-card.is-extra { display: none; }
 .note-text { flex: 1; min-width: 0; display: block; }
 .note-date {
   display: block;
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--text-scale));
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -417,13 +421,13 @@ html.js .note-card.is-extra { display: none; }
 .note-excerpt {
   display: block;
   margin-top: 0.3rem;
-  font-size: 0.98rem;
+  font-size: calc(0.98rem * var(--text-scale));
   line-height: 1.7;
 }
 .note-more {
   display: inline-block;
   margin-top: 0.35rem;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--text-scale));
   font-weight: 700;
   color: var(--accent);
 }
@@ -453,7 +457,7 @@ html.js .note-card.is-extra { display: none; }
 }
 .note-list.wide { max-width: 52rem; }
 .note-list.wide .note-link { padding-top: 1.35rem; padding-bottom: 1.35rem; gap: 1.75rem; }
-.note-list.wide .note-excerpt { font-size: 1.04rem; }
+.note-list.wide .note-excerpt { font-size: calc(1.04rem * var(--text-scale)); }
 .note-list.wide .note-thumb { width: 6rem; height: 6rem; }
 .show-more {
   display: block;
@@ -528,11 +532,11 @@ html.js .note-card.is-extra { display: none; }
   line-height: 1.15;
   letter-spacing: -0.015em;
 }
-.article-subtitle { margin: 0.9rem 0 0; font-size: 1.22rem; line-height: 1.6; color: var(--muted); }
+.article-subtitle { margin: 0.9rem 0 0; font-size: calc(1.22rem * var(--text-scale)); line-height: 1.6; color: var(--muted); }
 .article-date {
   display: block;
   margin-top: 1.3rem;
-  font-size: 0.82rem;
+  font-size: calc(0.82rem * var(--text-scale));
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -544,10 +548,10 @@ html.js .note-card.is-extra { display: none; }
   border: 1px solid var(--line-strong);
   border-radius: 0.75rem;
   background: var(--card);
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--text-scale));
   color: var(--muted);
 }
-.article-body { font-size: 1.15rem; line-height: 1.9; }
+.article-body { font-size: calc(1.15rem * var(--text-scale)); line-height: 1.9; }
 .article-end { margin: 3rem 0 0; text-align: center; color: var(--accent); letter-spacing: 0.4em; }
 .article-nav {
   display: flex;
@@ -571,19 +575,19 @@ html.js .note-card.is-extra { display: none; }
 .nav-label {
   display: block;
   margin-bottom: 0.25rem;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--text-scale));
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.nav-title { font-family: var(--serif); font-size: 1.15rem; line-height: 1.35; }
+.nav-title { font-family: var(--serif); font-size: calc(1.15rem * var(--text-scale)); line-height: 1.35; }
 .note-nav a { min-width: 0; }
 .note-nav .nav-title { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .note-single { padding-top: 3.25rem; }
 .note-single .article-date { margin-top: 1.4rem; }
-.note-single .note-body { margin-top: 1rem; font-size: 1.15rem; line-height: 1.9; color: var(--ink); }
+.note-single .note-body { margin-top: 1rem; font-size: calc(1.15rem * var(--text-scale)); line-height: 1.9; color: var(--ink); }
 .note-photos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -797,14 +801,14 @@ html.viewer-open { overflow: hidden; }
   .photo-frame { width: 8.5rem; }
   .photo-frame img, .avatar-fallback { border-radius: 0.9rem; }
   .hero-name { font-size: 2.9rem; margin-bottom: 1.1rem; }
-  .hero-bio { font-size: 1.06rem; }
+  .hero-bio { font-size: calc(1.06rem * var(--text-scale)); }
   .hero-lines { font-size: 0.95rem; padding-left: 1rem; }
   .contacts { flex-direction: column; gap: 0.5rem; }
   .section-head h2 { font-size: 2rem; }
   .post-row,
   .archive .post-row { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; padding: 1.05rem 0; }
   .post-row-title,
-  .post-list.compact .post-row-title { font-size: 1.28rem; }
+  .post-list.compact .post-row-title { font-size: calc(1.28rem * var(--text-scale)); }
   .post-list.compact .post-row-sub { white-space: normal; }
   .note-link { gap: 1rem; }
   .note-list.wide .note-thumb { width: 4.75rem; height: 4.75rem; }
@@ -814,7 +818,7 @@ html.viewer-open { overflow: hidden; }
   .article-head { padding-top: 2rem; }
   .article-title { font-size: 2.25rem; }
   .article-body,
-  .note-single .note-body { font-size: 1.06rem; }
+  .note-single .note-body { font-size: calc(1.06rem * var(--text-scale)); }
   .article-nav { flex-direction: column; }
   .article-nav .older:only-child,
   .article-nav .newer:only-child { flex: 1 1 auto; }
