@@ -55,6 +55,20 @@ content:
           - name: body
             label: English text
             type: rich-text
+      - name: yue
+        label: 粵語版 Cantonese
+        type: object
+        description: 访客点"粵"时显示。不写的话，显示原文的繁体版。已经翻好的旧文章，这里是空的也会显示粤语；在这里写了，就以这里写的为准。
+        fields:
+          - name: title
+            label: 粵語標題
+            type: string
+          - name: subtitle
+            label: 粵語副標題
+            type: string
+          - name: body
+            label: 粵語正文
+            type: rich-text
       - name: zh
         label: 中文版（只有原文是英文时才需要）
         type: object
@@ -112,6 +126,14 @@ content:
         fields:
           - name: body
             label: English text
+            type: rich-text
+      - name: yue
+        label: 粵語版 Cantonese
+        type: object
+        description: 访客点"粵"时显示。不写的话，显示原文的繁体版。已经翻好的旧文章，这里是空的也会显示粤语；在这里写了，就以这里写的为准。
+        fields:
+          - name: body
+            label: 粵語內容
             type: rich-text
       - name: zh
         label: 中文版（只有原文是英文时才需要）
@@ -174,6 +196,17 @@ content:
             type: text
           - name: lines
             label: Lines under the bio, in English
+            type: text
+      - name: yue
+        label: 粵語版 Cantonese
+        type: object
+        description: 访客点"粵"时显示。空着就用现在已经翻好的那一版。
+        fields:
+          - name: bio
+            label: 粵語簡介
+            type: text
+          - name: lines
+            label: 简介下面那几行（粵語）
             type: text
       - name: zh
         label: 中文版
