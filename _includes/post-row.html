@@ -3,6 +3,7 @@
 {% assign pr_title_en = p.title %}{% if p.en.title and p.en.title != "" %}{% assign pr_title_en = p.en.title %}{% endif %}
 {% assign pr_sub_zh = p.subtitle %}{% if p.zh.subtitle and p.zh.subtitle != "" %}{% assign pr_sub_zh = p.zh.subtitle %}{% endif %}
 {% assign pr_sub_en = p.subtitle %}{% if p.en.subtitle and p.en.subtitle != "" %}{% assign pr_sub_en = p.en.subtitle %}{% endif %}
+{% include yue.html doc=p %}
 {% if include.short %}
   {% assign pr_d_zh = p.date | date: "%-m月%-d日" %}{% assign pr_d_en = p.date | date: "%b %-d" %}
 {% else %}
@@ -12,7 +13,7 @@
 <li class="post-row" id="post-{{ pr_id }}">
   <time class="post-row-date" datetime="{{ p.date | date: '%Y-%m-%d' }}">{% include t.html zh=pr_d_zh en=pr_d_en %}</time>
   <div class="post-row-main">
-    <a class="post-row-title" href="{{ p.url | relative_url }}">{% include t.html zh=pr_title_zh en=pr_title_en %}</a>
-    {% if pr_sub_zh and pr_sub_zh != "" %}<p class="post-row-sub">{% include t.html zh=pr_sub_zh en=pr_sub_en %}</p>{% endif %}
+    <a class="post-row-title" href="{{ p.url | relative_url }}">{% include t.html zh=pr_title_zh en=pr_title_en yue=yue_title %}</a>
+    {% if pr_sub_zh and pr_sub_zh != "" %}<p class="post-row-sub">{% include t.html zh=pr_sub_zh en=pr_sub_en yue=yue_subtitle %}</p>{% endif %}
   </div>
 </li>

@@ -14,6 +14,11 @@ layout: default
   {% assign a_has_en = true %}
   {% assign a_body_en = page.en.body | markdownify | replace: 'src="/assets/', img_src | replace: 'href="/assets/', img_href %}
 {% endif %}
+{% include yue.html doc=page %}{% assign a_title_yue = yue_title %}{% assign a_sub_yue = yue_subtitle %}{% assign a_has_yue = false %}
+{% if yue_body != "" %}
+  {% assign a_has_yue = true %}
+  {% assign a_body_yue = yue_body | markdownify | replace: 'src="/assets/', img_src | replace: 'href="/assets/', img_href %}
+{% endif %}
 {% assign a_d_zh = page.date | date: "%Y年%-m月%-d日" %}
 {% assign a_d_en = page.date | date: "%B %-d, %Y" %}
 {% assign a_id = page.url | split: "/" | last %}
@@ -21,12 +26,19 @@ layout: default
   <div class="article-col">
     <header class="article-head">
       <a class="back-link" data-back href="{{ '/writing/' | relative_url }}#post-{{ a_id }}">&larr; Writing</a>
-      <h1 class="article-title">{% include t.html zh=a_title_zh en=a_title_en %}</h1>
-      {% if a_sub_zh and a_sub_zh != "" %}<p class="article-subtitle">{% include t.html zh=a_sub_zh en=a_sub_en %}</p>{% endif %}
+      <h1 class="article-title">{% include t.html zh=a_title_zh en=a_title_en yue=a_title_yue %}</h1>
+      {% if a_sub_zh and a_sub_zh != "" %}<p class="article-subtitle">{% include t.html zh=a_sub_zh en=a_sub_en yue=a_sub_yue %}</p>{% endif %}
       <time class="article-date" datetime="{{ page.date | date: '%Y-%m-%d' }}">{% include t.html zh=a_d_zh en=a_d_en %}</time>
     </header>
+    {% if a_has_yue %}
+    <div class="prose article-body" data-show="yue" lang="zh-HK">
+{% include sized-images.html html=a_body_yue %}
+    </div>
+    {% else %}
+    <p class="untranslated" data-show="yue" lang="zh-HK">呢篇暫時未有粵語版，下面係原文嘅繁體版本。</p>
+    {% endif %}
     {% if a_has_en %}
-    <div class="prose article-body" data-show="zh">
+    <div class="prose article-body" data-show="zh"{% if a_has_yue %} data-yue{% endif %}>
 {% include sized-images.html html=a_body_zh %}
     </div>
     <div class="prose article-body" data-show="en" lang="en">
@@ -34,7 +46,7 @@ layout: default
     </div>
     {% else %}
     <p class="untranslated" data-show="en" lang="en">This piece hasn't been translated into English yet, so the original is shown below.</p>
-    <div class="prose article-body">
+    <div class="prose article-body"{% if a_has_yue %} data-yue{% endif %}>
 {% include sized-images.html html=a_body_zh %}
     </div>
     {% endif %}
@@ -47,12 +59,12 @@ layout: default
     {% if page.previous %}
       {% assign pv_zh = page.previous.title %}{% if page.previous.zh.title and page.previous.zh.title != "" %}{% assign pv_zh = page.previous.zh.title %}{% endif %}
       {% assign pv_en = page.previous.title %}{% if page.previous.en.title and page.previous.en.title != "" %}{% assign pv_en = page.previous.en.title %}{% endif %}
-      <a class="older" href="{{ page.previous.url | relative_url }}"><span class="nav-label">{% include t.html zh="← 上一篇" en="← Older" %}</span><span class="nav-title">{% include t.html zh=pv_zh en=pv_en %}</span></a>
+      <a class="older" href="{{ page.previous.url | relative_url }}"><span class="nav-label">{% include t.html zh="← 上一篇" en="← Older" yue="← 上一篇" %}</span><span class="nav-title">{% include yue.html doc=page.previous %}{% include t.html zh=pv_zh en=pv_en yue=yue_title %}</span></a>
     {% endif %}
     {% if page.next %}
       {% assign nx_zh = page.next.title %}{% if page.next.zh.title and page.next.zh.title != "" %}{% assign nx_zh = page.next.zh.title %}{% endif %}
       {% assign nx_en = page.next.title %}{% if page.next.en.title and page.next.en.title != "" %}{% assign nx_en = page.next.en.title %}{% endif %}
-      <a class="newer" href="{{ page.next.url | relative_url }}"><span class="nav-label">{% include t.html zh="下一篇 →" en="Newer →" %}</span><span class="nav-title">{% include t.html zh=nx_zh en=nx_en %}</span></a>
+      <a class="newer" href="{{ page.next.url | relative_url }}"><span class="nav-label">{% include t.html zh="下一篇 →" en="Newer →" yue="下一篇 →" %}</span><span class="nav-title">{% include yue.html doc=page.next %}{% include t.html zh=nx_zh en=nx_en yue=yue_title %}</span></a>
     {% endif %}
   </div>
 </nav>

@@ -6,10 +6,11 @@ list: true
 {% assign notes = site.notes | reverse %}
 {% assign nn = notes.size %}
 {% capture nn_zh %}共 {{ nn }} 条{% endcapture %}
+{% capture nn_yue %}一共 {{ nn }} 條{% endcapture %}
 {% capture nn_en %}{% if nn == 1 %}1 note{% else %}{{ nn }} notes{% endif %}{% endcapture %}
 <div class="wrap page-head">
   <h1 class="page-title">Notes</h1>
-  <p class="page-count">{% include t.html zh=nn_zh en=nn_en %}</p>
+  <p class="page-count">{% include t.html zh=nn_zh en=nn_en yue=nn_yue %}</p>
 </div>
 
 <div class="wrap notes-page">
@@ -20,9 +21,9 @@ list: true
     {% endfor %}
   </ol>
   {% if notes.size > 20 %}
-  <button type="button" class="show-more" data-show-more>{% include t.html zh="显示更多" en="Show more" %}</button>
+  <button type="button" class="show-more" data-show-more>{% include t.html zh="显示更多" en="Show more" yue="睇多啲" %}</button>
   {% endif %}
 {% else %}
-  <p class="empty">{% include t.html zh="这里还空着。" en="Nothing here yet." %}</p>
+  <p class="empty">{% include t.html zh="这里还空着。" en="Nothing here yet." yue="呢度仲係吉嘅。" %}</p>
 {% endif %}
 </div>

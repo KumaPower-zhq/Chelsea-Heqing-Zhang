@@ -2,7 +2,7 @@
   <div class="wrap header-inner">
     <a class="site-name" href="{{ '/' | relative_url }}">{{ profile.name }}</a>
     <nav class="site-nav" aria-label="Main">
-      <a href="{{ '/' | relative_url }}"{% if page.url == "/" %} aria-current="page"{% endif %}>{% include t.html zh="首页" en="Home" %}</a>
+      <a href="{{ '/' | relative_url }}"{% if page.url == "/" %} aria-current="page"{% endif %}>{% include t.html zh="首页" en="Home" yue="主頁" %}</a>
       <a href="{{ '/writing/' | relative_url }}"{% if page.url contains '/writing/' %} aria-current="page"{% endif %}>Writing</a>
       <a href="{{ '/notes/' | relative_url }}"{% if page.url contains '/notes/' %} aria-current="page"{% endif %}>Notes</a>
     </nav>
@@ -10,6 +10,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg>
       <button type="button" data-set-lang="zh-Hans" lang="zh-Hans" title="简体中文">简</button>
       <button type="button" data-set-lang="zh-Hant" lang="zh-Hant" title="繁體中文">繁</button>
+      <button type="button" data-set-lang="yue" lang="zh-HK" title="粵語">粵</button>
       <button type="button" data-set-lang="en" lang="en" title="English">EN</button>
     </div>
   </div>

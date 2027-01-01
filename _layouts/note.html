@@ -10,6 +10,11 @@ layout: default
   {% assign nt_has_en = true %}
   {% assign nt_en = page.en.body | markdownify | replace: 'src="/assets/', img_src | replace: 'href="/assets/', img_href %}
 {% endif %}
+{% include yue.html doc=page %}{% assign nt_has_yue = false %}
+{% if yue_body != "" %}
+  {% assign nt_has_yue = true %}
+  {% assign nt_yue = yue_body | markdownify | replace: 'src="/assets/', img_src | replace: 'href="/assets/', img_href %}
+{% endif %}
 {% assign nt_d_zh = page.date | date: "%Y年%-m月%-d日" %}
 {% assign nt_d_en = page.date | date: "%B %-d, %Y" %}
 {% assign nt_id = page.url | split: "/" | last %}
@@ -17,15 +22,20 @@ layout: default
   <div class="article-col note-single">
     <a class="back-link" data-back href="{{ '/notes/' | relative_url }}#note-{{ nt_id }}">&larr; Notes</a>
     <time class="article-date" datetime="{{ page.date | date: '%Y-%m-%d' }}">{% include t.html zh=nt_d_zh en=nt_d_en %}</time>
+    {% if nt_has_yue %}
+    <div class="prose note-body" data-show="yue" lang="zh-HK">
+{% include sized-images.html html=nt_yue %}
+    </div>
+    {% endif %}
     {% if nt_has_en %}
-    <div class="prose note-body" data-show="zh">
+    <div class="prose note-body" data-show="zh"{% if nt_has_yue %} data-yue{% endif %}>
 {% include sized-images.html html=nt_zh %}
     </div>
     <div class="prose note-body" data-show="en" lang="en">
 {% include sized-images.html html=nt_en %}
     </div>
     {% else %}
-    <div class="prose note-body">
+    <div class="prose note-body"{% if nt_has_yue %} data-yue{% endif %}>
 {% include sized-images.html html=nt_zh %}
     </div>
     {% endif %}
@@ -40,10 +50,10 @@ layout: default
 <nav class="wrap" aria-label="More notes">
   <div class="article-col article-nav note-nav">
     {% if page.previous %}
-      <a class="older" href="{{ page.previous.url | relative_url }}"><span class="nav-label">{% include t.html zh="← 上一条" en="← Older" %}</span><span class="nav-title">{% include note-teaser.html note=page.previous %}</span></a>
+      <a class="older" href="{{ page.previous.url | relative_url }}"><span class="nav-label">{% include t.html zh="← 上一条" en="← Older" yue="← 上一條" %}</span><span class="nav-title">{% include note-teaser.html note=page.previous %}</span></a>
     {% endif %}
     {% if page.next %}
-      <a class="newer" href="{{ page.next.url | relative_url }}"><span class="nav-label">{% include t.html zh="下一条 →" en="Newer →" %}</span><span class="nav-title">{% include note-teaser.html note=page.next %}</span></a>
+      <a class="newer" href="{{ page.next.url | relative_url }}"><span class="nav-label">{% include t.html zh="下一条 →" en="Newer →" yue="下一條 →" %}</span><span class="nav-title">{% include note-teaser.html note=page.next %}</span></a>
     {% endif %}
   </div>
 </nav>

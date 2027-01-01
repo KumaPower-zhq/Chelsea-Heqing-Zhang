@@ -1,0 +1,10 @@
+{%- comment -%}
+Finds the Cantonese version of a piece or note (include.doc) and puts it in
+yue_title, yue_subtitle and yue_body. What is written in Pages CMS comes first,
+then the file of the same name in _data/yue. Empty means there is none yet.
+{%- endcomment -%}
+{%- assign yue_key = include.doc.relative_path | split: "/" | last | remove: ".md" -%}
+{%- assign yue_file = site.data.yue[yue_key] -%}
+{%- assign yue_title = include.doc.yue.title | default: yue_file.title | default: "" -%}
+{%- assign yue_subtitle = include.doc.yue.subtitle | default: yue_file.subtitle | default: "" -%}
+{%- assign yue_body = include.doc.yue.body | default: yue_file.body | default: "" -%}

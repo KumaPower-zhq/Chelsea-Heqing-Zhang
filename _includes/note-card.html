@@ -11,6 +11,7 @@
 {% endif %}
 {% assign nc_zh_ex = nc_zh_plain | truncate: nc_len, "…" %}
 {% if nc_en_plain == nc_zh_plain %}{% assign nc_en_ex = nc_zh_ex %}{% else %}{% assign nc_en_ex = nc_en_plain | truncate: nc_len_en, "…" %}{% endif %}
+{% include yue.html doc=n %}{% assign nc_yue_ex = yue_body | markdownify | strip_html | normalize_whitespace | strip | truncate: nc_len, "…" %}
 {% assign nc_more = false %}{% if nc_zh_plain.size > nc_len %}{% assign nc_more = true %}{% endif %}{% if n.images and n.images.size > 0 %}{% assign nc_more = true %}{% endif %}
 {% assign nc_d_zh = n.date | date: "%Y年%-m月%-d日" %}
 {% assign nc_d_en = n.date | date: "%b %-d, %Y" %}
@@ -18,8 +19,8 @@
   <a class="note-link" href="{{ n.url | relative_url }}">
     <span class="note-text">
       <time class="note-date" datetime="{{ n.date | date: '%Y-%m-%d' }}">{% include t.html zh=nc_d_zh en=nc_d_en %}</time>
-      {% if nc_zh_ex != "" %}<span class="note-excerpt">{% include t.html zh=nc_zh_ex en=nc_en_ex %}</span>{% endif %}
-      {% if nc_more %}<span class="note-more">{% include t.html zh="阅读全文 →" en="Read more →" %}</span>{% endif %}
+      {% if nc_zh_ex != "" %}<span class="note-excerpt">{% include t.html zh=nc_zh_ex en=nc_en_ex yue=nc_yue_ex %}</span>{% endif %}
+      {% if nc_more %}<span class="note-more">{% include t.html zh="阅读全文 →" en="Read more →" yue="睇晒全文 →" %}</span>{% endif %}
     </span>
     {% if n.images and n.images.size > 0 %}
     <span class="note-thumb"><img src="{{ n.images.first | relative_url }}" alt="" loading="lazy">{% if n.images.size > 1 %}<span class="note-thumb-count">+{{ n.images.size | minus: 1 }}</span>{% endif %}</span>

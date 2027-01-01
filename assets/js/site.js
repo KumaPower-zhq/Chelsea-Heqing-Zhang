@@ -6,29 +6,37 @@
     set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
   };
 
-  /* ---------------- Language: 简 / 繁 / EN ---------------- */
+  /* ---------------- Language: 简 / 繁 / 粵 / EN ---------------- */
+  // 繁 converts the page with OpenCC. 粵 shows the Cantonese versions, and converts
+  // whatever has none yet, with Hong Kong character forms.
   var scriptEl = document.querySelector('script[src*="site.js"]');
   var jsBase = scriptEl ? scriptEl.src.replace(/site\.js.*$/, "") : "";
-  var converter = null;
+  var converters = null;
   var converterLoading = null;
-  var converted = null; // [[textNode, originalText], ...] while showing Traditional
+  var converted = null; // [[textNode, originalText], ...] while showing 繁 or 粵
   var titleEl = document.querySelector("title");
   var titleZh = titleEl ? titleEl.textContent : document.title;
+  var titleYue = titleEl ? titleEl.getAttribute("data-yue-title") : "";
   var titleEn = titleEl ? titleEl.getAttribute("data-en") : "";
 
   function currentLang() { return doc.getAttribute("data-lang") || "zh-Hans"; }
   function reveal() { doc.classList.remove("t-pending"); }
 
   function loadConverter() {
-    if (converter) return Promise.resolve(converter);
+    if (converters) return Promise.resolve(converters);
     if (converterLoading) return converterLoading;
     converterLoading = new Promise(function (resolve, reject) {
       var s = document.createElement("script");
       s.src = jsBase + "opencc-cn2t.js";
       s.onload = function () {
         try {
-          converter = window.OpenCC.Converter({ from: "cn", to: "tw" });
-          resolve(converter);
+          var hk = window.OpenCC.Converter({ from: "cn", to: "hk" });
+          var usual = { "説": "說", "羣": "群", "牀": "床", "温": "溫", "啓": "啟", "衞": "衛", "嫺": "嫻" };
+          converters = {
+            "zh-Hant": window.OpenCC.Converter({ from: "cn", to: "tw" }),
+            "yue": function (text) { return hk(text).replace(/[説羣牀温啓衞嫺]/g, function (c) { return usual[c]; }); }
+          };
+          resolve(converters);
         } catch (e) { reject(e); }
       };
       s.onerror = reject;
@@ -38,12 +46,13 @@
   }
 
   function skip(el) {
-    return el.closest('script, style, textarea, [data-show="en"], [data-no-convert]');
+    return el.closest('script, style, textarea, [data-show="en"], [data-show="yue"], [data-no-convert]');
   }
 
-  function toTraditional() {
-    return loadConverter().then(function (conv) {
-      if (currentLang() !== "zh-Hant" || converted) return;
+  function toTraditional(lang) {
+    return loadConverter().then(function (all) {
+      if (currentLang() !== lang || converted) return;
+      var conv = all[lang];
       converted = [];
       var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
       var node;
@@ -68,22 +77,23 @@
 
   function setTitle(lang) {
     if (lang === "en" && titleEn) document.title = titleEn;
-    else if (lang === "zh-Hant" && converter) document.title = converter(titleZh);
+    else if (lang === "yue" && titleYue) document.title = titleYue;
+    else if (converters && converters[lang]) document.title = converters[lang](titleZh);
     else document.title = titleZh;
   }
 
   function applyLang(lang, remember) {
     doc.setAttribute("data-lang", lang);
-    doc.setAttribute("lang", lang);
+    doc.setAttribute("lang", lang === "yue" ? "zh-HK" : lang);
     if (remember) { try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} }
     var buttons = document.querySelectorAll("[data-set-lang]");
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-set-lang") === lang ? "true" : "false");
     }
-    if (lang === "zh-Hant") {
-      toTraditional().then(function () { setTitle(lang); }, function () {}).then(reveal, reveal);
+    toSimplified();
+    if (lang === "zh-Hant" || lang === "yue") {
+      toTraditional(lang).then(function () { setTitle(lang); }, function () {}).then(reveal, reveal);
     } else {
-      toSimplified();
       setTitle(lang);
       reveal();
     }
@@ -149,7 +159,8 @@
   }
 
   /* ---------------- Notes: full-screen photo viewer ---------------- */
-  // Swipe on a phone, arrows or arrow keys on a computer. While it is open there is
+  // Swipe on a phone, arrows or arrow keys on a computer. Pinch, double-tap, click or
+  // the magnifier zooms in, then drag to look around. While it is open there is
   // one extra history entry, so the phone's Back gesture closes it.
   function setUpViewer(links) {
     var en = currentLang() === "en";
@@ -169,7 +180,9 @@
     for (var i = 0; i < total; i++) {
       var slide = document.createElement("div");
       slide.className = "viewer-slide";
-      slide.appendChild(document.createElement("img")).alt = "";
+      var picture = slide.appendChild(document.createElement("img"));
+      picture.alt = "";
+      picture.draggable = false;
       track.appendChild(slide);
       slides.push(slide);
     }
@@ -185,8 +198,13 @@
     var closeBtn = button("viewer-close", en ? "Close" : "关闭", "M6 6l12 12M18 6L6 18", leave);
     var prevBtn = button("viewer-prev", en ? "Previous photo" : "上一张", "M15 5l-7 7 7 7", function () { go(cur - 1, true); });
     var nextBtn = button("viewer-next", en ? "Next photo" : "下一张", "M9 5l7 7-7 7", function () { go(cur + 1, true); });
+    var zoomBtn = button("viewer-zoom", en ? "Zoom" : "放大 / 缩小", "M16 16l5 5M7.5 10.5h6", function () {
+      toggleZoom(track.clientWidth / 2, track.clientHeight / 2);
+    });
+    zoomBtn.firstChild.insertAdjacentHTML("beforeend", '<circle cx="10.5" cy="10.5" r="7"/><path class="plus" d="M10.5 7.5v6"/>');
     dialog.appendChild(track);
     dialog.appendChild(count);
+    dialog.appendChild(zoomBtn);
     dialog.appendChild(closeBtn);
     if (total > 1) { dialog.appendChild(prevBtn); dialog.appendChild(nextBtn); }
     document.body.appendChild(dialog);
@@ -197,6 +215,7 @@
       if (img && !img.src) img.src = links[n].href;
     }
     function mark(n) {
+      unzoom();
       cur = n;
       load(n); load(n + 1); load(n - 1);
       count.textContent = total > 1 ? n + 1 + " / " + total : "";
@@ -216,6 +235,7 @@
       go(n, false);
     }
     function hide() {
+      unzoom();
       if (dialog.open) dialog.close();
       doc.classList.remove("viewer-open");
     }
@@ -223,6 +243,160 @@
       if (inHistory()) history.back(); // popstate then hides it
       else hide();
     }
+
+    /* Zoom. z is how far the current photo is enlarged and moved from its normal place. */
+    var MAX_ZOOM = 5;
+    var TAP_ZOOM = 2.5;
+    var TOP_BAR = 60; // the top of a tall photo can be pulled down clear of the buttons
+    var z = { s: 1, x: 0, y: 0 };
+
+    function paint(animate) {
+      var img = slides[cur].firstChild;
+      var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      img.style.transition = animate && !still ? "transform 0.2s ease-out" : "none";
+      img.style.transform = z.s > 1 ? "translate(" + z.x + "px," + z.y + "px) scale(" + z.s + ")" : "";
+      dialog.classList.toggle("is-zoomed", z.s > 1);
+    }
+    function unzoom(animate) {
+      if (z.s === 1) return;
+      z = { s: 1, x: 0, y: 0 };
+      paint(animate);
+    }
+    function centre() { // of the photo at normal size, measured from the screen's top left
+      var img = slides[cur].firstChild;
+      return {
+        x: img.offsetLeft - slides[cur].offsetLeft + img.offsetWidth / 2,
+        y: img.offsetTop - slides[cur].offsetTop + img.offsetHeight / 2
+      };
+    }
+    function keepIn(offset, size, view, mid, before) {
+      if (size <= view - before) return 0;
+      return Math.max(view - size / 2 - mid, Math.min(size / 2 - mid + before, offset));
+    }
+    function moveTo(x, y) {
+      var img = slides[cur].firstChild;
+      var c = centre();
+      z.x = keepIn(x, img.offsetWidth * z.s, track.clientWidth, c.x, 0);
+      z.y = keepIn(y, img.offsetHeight * z.s, track.clientHeight, c.y, TOP_BAR);
+    }
+    // Enlarge to s, keeping whatever is under the point (px, py) where it is.
+    function zoomTo(s, px, py, animate, from) {
+      from = from || z;
+      s = Math.min(MAX_ZOOM, s);
+      if (s <= 1) { unzoom(animate); return; }
+      if (z.s === 1) { goal = null; track.scrollLeft = cur * track.clientWidth; }
+      var c = centre();
+      var x = px - c.x - (px - c.x - from.x) * (s / from.s);
+      var y = py - c.y - (py - c.y - from.y) * (s / from.s);
+      z = { s: s, x: x, y: y };
+      moveTo(x, y);
+      paint(animate);
+    }
+    function toggleZoom(px, py) {
+      if (z.s > 1) unzoom(true);
+      else zoomTo(TAP_ZOOM, px, py, true);
+    }
+
+    // Fingers
+    var pinch = null;
+    var drag = null;
+    var tap = null;
+    var lastTap = null;
+    var lastTouch = 0;
+    function spread(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; }
+    function startDrag(x, y) { drag = z.s > 1 ? { px: x, py: y, x: z.x, y: z.y, over: 0, moved: false } : null; }
+    function dragTo(x, y) {
+      var wanted = drag.x + x - drag.px;
+      if (Math.abs(x - drag.px) + Math.abs(y - drag.py) > 6) drag.moved = true;
+      moveTo(wanted, drag.y + y - drag.py);
+      drag.over = wanted - z.x; // pulled past the photo's edge by this much
+      paint(false);
+    }
+    function endDrag() {
+      var over = drag ? drag.over : 0;
+      drag = null;
+      if (Math.abs(over) > 80) go(cur + (over < 0 ? 1 : -1), true);
+    }
+    track.addEventListener("touchstart", function (e) {
+      var t = e.touches;
+      lastTouch = Date.now();
+      if (t.length === 2) {
+        e.preventDefault();
+        tap = drag = null;
+        pinch = {
+          d: spread(t), s: z.s, x: z.x, y: z.y,
+          px: (t[0].clientX + t[1].clientX) / 2, py: (t[0].clientY + t[1].clientY) / 2
+        };
+      } else if (t.length === 1) {
+        tap = { x: t[0].clientX, y: t[0].clientY, at: Date.now(), img: e.target.tagName === "IMG" };
+        startDrag(t[0].clientX, t[0].clientY);
+      }
+    }, { passive: false });
+    track.addEventListener("touchmove", function (e) {
+      var t = e.touches;
+      if (tap && Math.hypot(t[0].clientX - tap.x, t[0].clientY - tap.y) > 10) tap = null;
+      if (pinch && t.length === 2) {
+        if (e.cancelable) e.preventDefault();
+        zoomTo(pinch.s * spread(t) / pinch.d, pinch.px, pinch.py, false, pinch);
+        if (z.s > 1) {
+          moveTo(z.x + (t[0].clientX + t[1].clientX) / 2 - pinch.px, z.y + (t[0].clientY + t[1].clientY) / 2 - pinch.py);
+          paint(false);
+        }
+      } else if (drag) {
+        if (e.cancelable) e.preventDefault();
+        dragTo(t[0].clientX, t[0].clientY);
+      }
+    }, { passive: false });
+    function touchDone(e) {
+      lastTouch = Date.now();
+      if (pinch) {
+        if (e.touches.length < 2) pinch = null;
+        if (z.s < 1.1) unzoom(true);
+        if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        return;
+      }
+      endDrag();
+      if (e.type === "touchend" && tap && tap.img && Date.now() - tap.at < 300) {
+        if (lastTap && tap.at - lastTap.at < 350 && Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < 40) {
+          e.preventDefault();
+          toggleZoom(tap.x, tap.y);
+          lastTap = null;
+        } else lastTap = tap;
+      } else lastTap = null;
+      tap = null;
+    }
+    track.addEventListener("touchend", touchDone);
+    track.addEventListener("touchcancel", touchDone);
+
+    // Mouse and trackpad
+    var wasDragged = false;
+    track.addEventListener("mousedown", function (e) {
+      wasDragged = false;
+      if (e.button === 0 && e.target.tagName === "IMG" && Date.now() - lastTouch > 800) startDrag(e.clientX, e.clientY);
+    });
+    window.addEventListener("mousemove", function (e) { if (drag && !pinch && Date.now() - lastTouch > 800) dragTo(e.clientX, e.clientY); });
+    window.addEventListener("mouseup", function () {
+      if (!drag || Date.now() - lastTouch < 800) return;
+      wasDragged = drag.moved;
+      endDrag();
+    });
+    track.addEventListener("wheel", function (e) {
+      goal = null;
+      if (e.ctrlKey) { // pinching on a trackpad
+        e.preventDefault();
+        zoomTo(z.s * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY, false);
+      } else if (z.s > 1) {
+        e.preventDefault();
+        moveTo(z.x - e.deltaX, z.y - e.deltaY);
+        paint(false);
+      }
+    }, { passive: false });
+    var gestureFrom = null; // Safari reports trackpad pinches this way
+    dialog.addEventListener("gesturestart", function (e) { e.preventDefault(); gestureFrom = { s: z.s, x: z.x, y: z.y }; });
+    dialog.addEventListener("gesturechange", function (e) {
+      e.preventDefault();
+      if (gestureFrom && Date.now() - lastTouch > 800) zoomTo(gestureFrom.s * e.scale, e.clientX, e.clientY, false, gestureFrom);
+    });
 
     Array.prototype.forEach.call(links, function (link, n) {
       link.addEventListener("click", function (e) {
@@ -242,14 +416,20 @@
       var n = Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / w)));
       if (n !== cur) mark(n);
     }, { passive: true });
-    ["pointerdown", "touchstart", "wheel"].forEach(function (type) {
+    ["pointerdown", "touchstart"].forEach(function (type) {
       track.addEventListener(type, function () { goal = null; }, { passive: true });
     });
-    track.addEventListener("click", function (e) { if (e.target.tagName !== "IMG") leave(); });
+    track.addEventListener("click", function (e) {
+      if (wasDragged) { wasDragged = false; return; }
+      if (e.target.tagName !== "IMG") leave();
+      else if (Date.now() - lastTouch > 800) toggleZoom(e.clientX, e.clientY);
+    });
     document.addEventListener("keydown", function (e) {
       if (dialog.open && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
         e.preventDefault();
         go(cur + (e.key === "ArrowRight" ? 1 : -1), true);
+      } else if (dialog.open && !e.ctrlKey && !e.metaKey && (e.key === "+" || e.key === "=" || e.key === "-")) {
+        zoomTo(z.s * (e.key === "-" ? 1 / 1.5 : 1.5), track.clientWidth / 2, track.clientHeight / 2, true);
       }
     });
     dialog.addEventListener("cancel", function (e) { e.preventDefault(); leave(); });
