@@ -164,6 +164,14 @@ content:
       - name: bio
         label: Bio
         type: text
+      - name: language_short
+        label: 语言说明（短）
+        type: text
+        description: 显示在主页头像旁边。一行一条，用冒号隔开，比如「粵：大部分由我自己写」。
+      - name: language_note
+        label: 语言说明（详细）
+        type: text
+        description: 访客点「详细说明」时展开。
       - name: lines
         label: Lines under the bio
         type: text
@@ -194,6 +202,12 @@ content:
           - name: bio
             label: Bio in English
             type: text
+          - name: language_short
+            label: Language note, short
+            type: text
+          - name: language_note
+            label: Language note, full
+            type: text
           - name: lines
             label: Lines under the bio, in English
             type: text
@@ -205,6 +219,12 @@ content:
           - name: bio
             label: 粵語簡介
             type: text
+          - name: language_short
+            label: 語言說明（短）
+            type: text
+          - name: language_note
+            label: 語言說明（詳細）
+            type: text
           - name: lines
             label: 简介下面那几行（粵語）
             type: text
@@ -215,6 +235,12 @@ content:
         fields:
           - name: bio
             label: 中文简介
+            type: text
+          - name: language_short
+            label: 语言说明（短）
+            type: text
+          - name: language_note
+            label: 语言说明（详细）
             type: text
           - name: lines
             label: 简介下面那几行（中文）
