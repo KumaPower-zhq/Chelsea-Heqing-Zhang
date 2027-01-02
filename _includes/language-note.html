@@ -1,0 +1,14 @@
+{%- comment -%}
+The short language rows (one per line, "label：words"), or with full=true the whole note.
+{%- endcomment -%}
+{%- if include.full -%}{% include paras.html text=include.text %}
+{%- else -%}
+<ul class="lang-rows">
+  {%- assign ln_rows = include.text | strip | escape | replace: ": ", "：" | newline_to_br | split: "<br />" -%}
+  {%- for ln_row in ln_rows -%}
+    {%- assign ln_parts = ln_row | strip | split: "：" -%}
+    {%- if ln_parts.size > 1 -%}<li><span class="lang-row-label" data-no-convert>{{ ln_parts[0] }}</span><span>{{ ln_parts[1] }}</span></li>
+    {%- elsif ln_parts.size == 1 -%}<li><span>{{ ln_parts[0] }}</span></li>{%- endif -%}
+  {%- endfor -%}
+</ul>
+{%- endif -%}

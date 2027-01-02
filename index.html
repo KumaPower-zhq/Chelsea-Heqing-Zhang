@@ -9,6 +9,12 @@ list: true
 {% assign lines_en = profile.lines %}{% if profile.en.lines and profile.en.lines != "" %}{% assign lines_en = profile.en.lines %}{% endif %}
 {% assign bio_yue = profile.yue.bio | default: site.data.yue.profile.bio | default: "" %}
 {% assign lines_yue = profile.yue.lines | default: site.data.yue.profile.lines | default: "" %}
+{% assign ls_zh = profile.zh.language_short | default: profile.language_short | default: "" %}
+{% assign ls_en = profile.en.language_short | default: ls_zh %}
+{% assign ls_yue = profile.yue.language_short | default: ls_zh %}
+{% assign lf_zh = profile.zh.language_note | default: profile.language_note | default: "" %}
+{% assign lf_en = profile.en.language_note | default: lf_zh %}
+{% assign lf_yue = profile.yue.language_note | default: lf_zh %}
 <section class="wrap hero">
   <div class="hero-text">
     <h1 class="hero-name">{{ profile.name }}</h1>
@@ -53,6 +59,24 @@ list: true
       <span class="avatar-fallback" aria-hidden="true">{{ profile.name | slice: 0 }}</span>
       {% endif %}
     </div>
+    {% if ls_zh != "" or lf_zh != "" %}
+    <aside class="lang-note{% if lf_zh != "" %} has-full{% endif %}" aria-labelledby="lang-note-title">
+      <h2 class="lang-note-title" id="lang-note-title">{% include t.html zh="语言说明" en="About the languages" yue="語言說明" %}</h2>
+      <div data-show="zh" data-yue>{% include language-note.html text=ls_zh %}</div>
+      <div data-show="en" lang="en">{% include language-note.html text=ls_en %}</div>
+      <div data-show="yue" lang="zh-HK">{% include language-note.html text=ls_yue %}</div>
+      {% if lf_zh != "" %}
+      <button type="button" class="lang-note-toggle" aria-expanded="false" aria-controls="lang-note-full"><span class="when-closed">{% include t.html zh="详细说明" en="Read more" yue="詳細說明" %}</span><span class="when-open">{% include t.html zh="收起" en="Show less" yue="收埋" %}</span></button>
+      {% endif %}
+    </aside>
+    {% if lf_zh != "" %}
+    <div class="lang-note-full" id="lang-note-full" hidden>
+      <div data-show="zh" data-yue>{% include language-note.html text=lf_zh full=true %}</div>
+      <div data-show="en" lang="en">{% include language-note.html text=lf_en full=true %}</div>
+      <div data-show="yue" lang="zh-HK">{% include language-note.html text=lf_yue full=true %}</div>
+    </div>
+    {% endif %}
+    {% endif %}
   </div>
 </section>
 

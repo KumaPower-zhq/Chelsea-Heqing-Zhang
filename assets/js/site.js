@@ -158,6 +158,16 @@
     });
   }
 
+  /* ---------------- Home: open and close the language note ---------------- */
+  var noteToggle = document.querySelector(".lang-note-toggle");
+  if (noteToggle) {
+    noteToggle.addEventListener("click", function () {
+      var open = noteToggle.getAttribute("aria-expanded") !== "true";
+      noteToggle.setAttribute("aria-expanded", String(open));
+      document.getElementById("lang-note-full").hidden = !open;
+    });
+  }
+
   /* ---------------- Notes: full-screen photo viewer ---------------- */
   // Swipe on a phone, arrows or arrow keys on a computer. Pinch, double-tap, click or
   // the magnifier zooms in, then drag to look around. While it is open there is
